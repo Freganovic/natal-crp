@@ -168,6 +168,13 @@ h1{
 @keyframes crpIn{from{opacity:0;transform:translateY(-22px) scale(.4)}to{opacity:1;transform:none}}
 @keyframes crpWave{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes crpGlow{from{text-shadow:0 2px 6px rgba(0,0,0,.7),0 0 8px rgba(245,207,122,.35)}to{text-shadow:0 2px 6px rgba(0,0,0,.7),0 0 20px rgba(245,207,122,.95)}}
+/* Admin */
+#adminBtn{position:fixed;left:14px;bottom:14px;z-index:6;margin:0;width:auto;padding:9px 14px;border:0;border-radius:999px;background:rgba(12,26,46,.85);color:#fff6e3;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+body.admin #adminBtn{background:#c8323c}
+.admin-del{display:none;position:absolute;top:-9px;right:-9px;width:24px;height:24px;margin:0;padding:0;border:0;border-radius:50%;background:#c8323c;color:#fff;font:inherit;font-weight:700;line-height:24px;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:2}
+body.admin .admin-del{display:block}
+.slide-del{display:none;position:absolute;top:10px;right:10px;z-index:3;margin:0;width:auto;padding:7px 12px;border:0;border-radius:999px;background:#c8323c;color:#fff;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+body.admin .slide-del{display:block}
 /* Album */
 .album{width:100%;max-width:720px;margin-top:28px}
 .album h2,.form-card h2{font-family:"Mountains of Christmas",cursive;font-size:2rem;color:var(--gold);margin:0 0 4px;font-weight:700;text-align:center}
@@ -418,6 +425,7 @@ button:focus-visible,input.text:focus-visible,textarea:focus-visible{outline:3px
     <p class="hint">Geser atau tekan panah untuk melihat foto.</p>
     <div class="viewport" id="viewport">
       <div class="track" id="track"></div>
+      <button class="slide-del" id="slideDel" type="button">Hapus foto ini</button>
       <button class="nav prev" id="prevBtn" type="button" aria-label="Foto sebelumnya">‹</button>
       <button class="nav next" id="nextBtn" type="button" aria-label="Foto berikutnya">›</button>
     </div>
@@ -452,12 +460,13 @@ button:focus-visible,input.text:focus-visible,textarea:focus-visible{outline:3px
   <label class="music-add">+ Musik sendiri<input id="musicFile" type="file" accept="audio/*"></label>
 </div>
 
+<button id="adminBtn" type="button">🛠 Admin</button>
 <canvas id="fireworks" class="fw-canvas" aria-hidden="true"></canvas>
 <div class="toast" id="toast" role="status">Harapanmu sudah terbang ke langit! 🎄</div>
 
 <script>
 // ====== GANTI alamat di bawah dengan URL backend Railway Anda (tanpa / di akhir) ======
-const API_BASE = 'https://natal-crp-production.up.railway.app';
+const API_BASE = 'https://GANTI-DENGAN-URL-RAILWAY.up.railway.app';
 
 // Penghubung penyimpanan: menggantikan penyimpanan claude.ai dengan backend sendiri
 const dbShim = {
@@ -705,7 +714,13 @@ function makeCard(w) {
   const msg = document.createElement('span');
   msg.className = 'msg';
   msg.textContent = '"' + w.text + '"';
-  card.append(who, msg);
+  const del = document.createElement('button');
+  del.className = 'admin-del';
+  del.type = 'button';
+  del.textContent = '×';
+  del.setAttribute('aria-label', 'Hapus harapan');
+  del.addEventListener('click', (e) => { e.stopPropagation(); adminDelete('wishes', w.id); });
+  card.append(del, who, msg);
   placeWish(card);
   return card;
 }
@@ -752,7 +767,7 @@ const dbReady = (window.claude && window.claude.use
         .filter(p => p && p.assetId)
         .sort((a, b) => (a.at || 0) - (b.at || 0));
       slides = list.length
-        ? list.map((p, i) => ({ src: API_BASE + '/blob/' + p.assetId, cap: 'Foto kenangan ' + (i + 1) }))
+        ? list.map((p, i) => ({ src: API_BASE + '/blob/' + p.assetId, cap: 'Foto kenangan ' + (i + 1), docId: p.id }))
         : defaultSlides.map(s => ({ ...s }));
       renderSlides();
       restartTimer();
@@ -950,6 +965,62 @@ document.querySelectorAll('.crp-line').forEach(line => {
     line.appendChild(span);
   });
   line.removeAttribute('data-text');
+});
+
+/* ---------- Mode admin (hapus harapan dan foto) ---------- */
+let adminKey = null;
+const adminBtn = document.getElementById('adminBtn');
+const slideDel = document.getElementById('slideDel');
+
+adminBtn.addEventListener('click', async () => {
+  if (adminKey) {
+    adminKey = null;
+    document.body.classList.remove('admin');
+    adminBtn.textContent = '🛠 Admin';
+    showToast('Mode admin dimatikan.');
+    return;
+  }
+  const k = prompt('Masukkan kunci admin:');
+  if (!k) return;
+  try {
+    const r = await fetch(API_BASE + '/api/admin/check', { headers: { 'x-admin-key': k } });
+    const j = await r.json();
+    if (j.ok) {
+      adminKey = k;
+      document.body.classList.add('admin');
+      adminBtn.textContent = '🔓 Keluar Admin';
+      showToast('Mode admin aktif.');
+    } else {
+      showToast('Kunci admin salah.');
+    }
+  } catch (e) {
+    showToast('Gagal terhubung ke server.');
+  }
+});
+
+async function adminDelete(col, id) {
+  if (!adminKey) return;
+  if (!confirm('Yakin ingin menghapus ini?')) return;
+  try {
+    const r = await fetch(API_BASE + '/api/' + col + '/' + encodeURIComponent(id), {
+      method: 'DELETE',
+      headers: { 'x-admin-key': adminKey }
+    });
+    if (!r.ok) throw new Error('delete failed');
+    if (col === 'wishes' && cards.has(id)) {
+      cards.get(id).remove();
+      cards.delete(id);
+    }
+    showToast('Berhasil dihapus.');
+  } catch (e) {
+    showToast('Gagal menghapus.');
+  }
+}
+
+slideDel.addEventListener('click', () => {
+  const s = slides[current];
+  if (!s || !s.docId) return showToast('Foto contoh tidak bisa dihapus.');
+  adminDelete('photos', s.docId);
 });
 
 /* ---------- Kutipan bergantian ---------- */
