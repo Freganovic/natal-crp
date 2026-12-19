@@ -25,8 +25,8 @@ const COLLECTIONS = ['wishes', 'photos'];
 // Izinkan halaman dari Vercel (atau domain mana pun) mengakses API ini
 app.use((req, res, next) => {
   res.set('Access-Control-Allow-Origin', '*');
-  res.set('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-  res.set('Access-Control-Allow-Headers', 'Content-Type');
+  res.set('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS');
+  res.set('Access-Control-Allow-Headers', 'Content-Type, x-admin-key');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
@@ -61,6 +61,24 @@ app.post('/api/:col', (req, res) => {
     doc = { id: body.id, assetId: body.assetId, at: Number(body.at) || Date.now() };
   }
   store[col][body.id] = doc;
+  save();
+  res.json({ ok: true });
+});
+
+// Cek kunci admin (ADMIN_KEY diatur di Railway → Variables)
+function isAdmin(req) {
+  const key = process.env.ADMIN_KEY;
+  return !!key && req.get('x-admin-key') === key;
+}
+
+app.get('/api/admin/check', (req, res) => res.json({ ok: isAdmin(req) }));
+
+app.delete('/api/:col/:id', (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ error: 'forbidden' });
+  const col = req.params.col;
+  if (!COLLECTIONS.includes(col)) return res.status(404).json({ error: 'unknown collection' });
+  if (!store[col][req.params.id]) return res.status(404).json({ error: 'not found' });
+  delete store[col][req.params.id];
   save();
   res.json({ ok: true });
 });
