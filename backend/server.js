@@ -1,0 +1,92 @@
+const express = require('express');
+const multer = require('multer');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const app = express();
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
+const DB_FILE = path.join(DATA_DIR, 'db.json');
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+
+let store = fs.existsSync(DB_FILE)
+  ? JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))
+  : { wishes: {}, photos: {}, files: {} };
+
+function save() {
+  const tmp = DB_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(store));
+  fs.renameSync(tmp, DB_FILE);
+}
+
+const COLLECTIONS = ['wishes', 'photos'];
+
+// Izinkan halaman dari Vercel (atau domain mana pun) mengakses API ini
+app.use((req, res, next) => {
+  res.set('Access-Control-Allow-Origin', '*');
+  res.set('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  res.set('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+app.use(express.json({ limit: '100kb' }));
+
+app.get('/health', (req, res) => res.json({ ok: true }));
+
+app.get('/api/:col', (req, res) => {
+  const col = req.params.col;
+  if (!COLLECTIONS.includes(col)) return res.status(404).json({ error: 'unknown collection' });
+  const limit = Math.min(parseInt(req.query.limit, 10) || 500, 1000);
+  const docs = Object.values(store[col])
+    .sort((a, b) => (a.at || 0) - (b.at || 0))
+    .slice(-limit);
+  res.json({ docs });
+});
+
+app.post('/api/:col', (req, res) => {
+  const col = req.params.col;
+  if (!COLLECTIONS.includes(col)) return res.status(404).json({ error: 'unknown collection' });
+  const body = req.body || {};
+  if (typeof body.id !== 'string' || !body.id) return res.status(400).json({ error: 'id required' });
+
+  let doc;
+  if (col === 'wishes') {
+    const name = String(body.name || '').trim().slice(0, 30);
+    const text = String(body.text || '').trim().slice(0, 140);
+    if (!name || !text) return res.status(400).json({ error: 'name and text required' });
+    doc = { id: body.id, name, text, at: Number(body.at) || Date.now() };
+  } else {
+    if (typeof body.assetId !== 'string') return res.status(400).json({ error: 'assetId required' });
+    doc = { id: body.id, assetId: body.assetId, at: Number(body.at) || Date.now() };
+  }
+  store[col][body.id] = doc;
+  save();
+  res.json({ ok: true });
+});
+
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 32 * 1024 * 1024 } });
+
+app.post('/api/upload', upload.single('file'), (req, res) => {
+  if (!req.file || !req.file.mimetype.startsWith('image/')) {
+    return res.status(400).json({ error: 'image required' });
+  }
+  const id = crypto.randomBytes(12).toString('hex');
+  const ext = (path.extname(req.file.originalname) || '.jpg').toLowerCase().replace(/[^.a-z0-9]/g, '') || '.jpg';
+  const filename = id + ext;
+  fs.writeFileSync(path.join(UPLOAD_DIR, filename), req.file.buffer);
+  store.files[id] = filename;
+  save();
+  res.json({ id });
+});
+
+app.get('/blob/:id', (req, res) => {
+  const filename = store.files[req.params.id];
+  if (!filename) return res.status(404).end();
+  res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  res.sendFile(path.join(UPLOAD_DIR, filename));
+});
+
+app.listen(process.env.PORT || 3000, () => {
+  console.log('API berjalan, data di', DATA_DIR);
+});
