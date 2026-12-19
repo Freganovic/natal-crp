@@ -460,7 +460,7 @@ button:focus-visible,input.text:focus-visible,textarea:focus-visible{outline:3px
 const API_BASE = 'https://GANTI-DENGAN-URL-RAILWAY.up.railway.app';
 
 // Penghubung penyimpanan: menggantikan penyimpanan claude.ai dengan backend sendiri
-const db = {
+const dbShim = {
   collection(name) {
     return {
       _limit: 500,
@@ -498,7 +498,7 @@ const db = {
   }
 };
 
-const assets = {
+const assetsShim = {
   async upload(file) {
     const fd = new FormData();
     fd.append('file', file);
@@ -510,8 +510,8 @@ const assets = {
 
 window.claude = {
   use(name) {
-    if (name === 'db') return Promise.resolve(db);
-    if (name === 'assets') return Promise.resolve(assets);
+    if (name === 'db') return Promise.resolve(dbShim);
+    if (name === 'assets') return Promise.resolve(assetsShim);
     return Promise.resolve(null);
   }
 };
