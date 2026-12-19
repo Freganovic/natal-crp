@@ -13,6 +13,7 @@ fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 let store = fs.existsSync(DB_FILE)
   ? JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))
   : { wishes: {}, photos: {}, files: {} };
+store.files = store.files || {};
 
 function save() {
   const tmp = DB_FILE + '.tmp';
@@ -22,7 +23,12 @@ function save() {
 
 const COLLECTIONS = ['wishes', 'photos'];
 
-// Izinkan halaman dari Vercel (atau domain mana pun) mengakses API ini
+function isAdmin(req) {
+  const key = process.env.ADMIN_KEY;
+  return !!key && req.get('x-admin-key') === key;
+}
+
+// CORS: izinkan halaman dari Vercel mengakses API ini
 app.use((req, res, next) => {
   res.set('Access-Control-Allow-Origin', '*');
   res.set('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS');
@@ -34,6 +40,38 @@ app.use(express.json({ limit: '100kb' }));
 
 app.get('/health', (req, res) => res.json({ ok: true }));
 
+app.get('/api/admin/check', (req, res) => res.json({ ok: isAdmin(req) }));
+
+// ---- Upload foto (harus didaftarkan SEBELUM route /api/:col) ----
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 32 * 1024 * 1024 } });
+
+app.post('/api/upload', (req, res) => {
+  upload.single('file')(req, res, (err) => {
+    if (err) {
+      const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+      return res.status(status).json({ error: err.message });
+    }
+    if (!req.file || !req.file.mimetype.startsWith('image/')) {
+      return res.status(400).json({ error: 'image required' });
+    }
+    const id = crypto.randomBytes(12).toString('hex');
+    const ext = (path.extname(req.file.originalname) || '.jpg').toLowerCase().replace(/[^.a-z0-9]/g, '') || '.jpg';
+    const filename = id + ext;
+    fs.writeFileSync(path.join(UPLOAD_DIR, filename), req.file.buffer);
+    store.files[id] = filename;
+    save();
+    res.json({ id });
+  });
+});
+
+app.get('/blob/:id', (req, res) => {
+  const filename = store.files[req.params.id];
+  if (!filename) return res.status(404).end();
+  res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  res.sendFile(path.join(UPLOAD_DIR, filename));
+});
+
+// ---- Data harapan dan foto ----
 app.get('/api/:col', (req, res) => {
   const col = req.params.col;
   if (!COLLECTIONS.includes(col)) return res.status(404).json({ error: 'unknown collection' });
@@ -65,14 +103,6 @@ app.post('/api/:col', (req, res) => {
   res.json({ ok: true });
 });
 
-// Cek kunci admin (ADMIN_KEY diatur di Railway → Variables)
-function isAdmin(req) {
-  const key = process.env.ADMIN_KEY;
-  return !!key && req.get('x-admin-key') === key;
-}
-
-app.get('/api/admin/check', (req, res) => res.json({ ok: isAdmin(req) }));
-
 app.delete('/api/:col/:id', (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ error: 'forbidden' });
   const col = req.params.col;
@@ -81,28 +111,6 @@ app.delete('/api/:col/:id', (req, res) => {
   delete store[col][req.params.id];
   save();
   res.json({ ok: true });
-});
-
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 32 * 1024 * 1024 } });
-
-app.post('/api/upload', upload.single('file'), (req, res) => {
-  if (!req.file || !req.file.mimetype.startsWith('image/')) {
-    return res.status(400).json({ error: 'image required' });
-  }
-  const id = crypto.randomBytes(12).toString('hex');
-  const ext = (path.extname(req.file.originalname) || '.jpg').toLowerCase().replace(/[^.a-z0-9]/g, '') || '.jpg';
-  const filename = id + ext;
-  fs.writeFileSync(path.join(UPLOAD_DIR, filename), req.file.buffer);
-  store.files[id] = filename;
-  save();
-  res.json({ id });
-});
-
-app.get('/blob/:id', (req, res) => {
-  const filename = store.files[req.params.id];
-  if (!filename) return res.status(404).end();
-  res.set('Cache-Control', 'public, max-age=31536000, immutable');
-  res.sendFile(path.join(UPLOAD_DIR, filename));
 });
 
 app.listen(process.env.PORT || 3000, () => {
