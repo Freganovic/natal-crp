@@ -273,6 +273,61 @@ button:focus-visible,input.text:focus-visible,textarea:focus-visible{outline:3px
 }
 .music-add:focus-within{outline:3px solid #fff;outline-offset:2px}
 #musicFile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* ---------- Responsif untuk HP ---------- */
+html{-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+@media (max-width:600px){
+  main{padding:22px 14px 56px}
+  h1{font-size:clamp(2.3rem,11vw,3.1rem)}
+  .sub{font-size:.95rem;padding:0 6px}
+  .community{font-size:1rem}
+  .quote{font-size:1rem;min-height:5.2em;padding:0 4px}
+  .tree-wrap{width:min(260px,70vw);margin-top:6px}
+  .countdown{margin-top:16px}
+  .cd-title{font-size:.95rem}
+  .cd-num{width:62px;height:70px;font-size:2rem;border-radius:12px}
+  .cd-unit{min-width:62px}
+  .cd-grid{gap:9px}
+  .album{margin-top:22px}
+  .album h2,.form-card h2{font-size:1.75rem}
+  .album .hint{font-size:.88rem}
+  .viewport{border-radius:16px}
+  .slide{aspect-ratio:4/5}
+  .slide .cap{font-size:.95rem;padding:10px 12px}
+  .nav{width:40px;height:40px;font-size:1.3rem}
+  .nav.prev{left:6px}
+  .nav.next{right:6px}
+  .dot{width:9px;height:9px}
+  .upload label{font-size:.9rem;padding:12px 18px}
+  #sky{height:440px;border-radius:20px;margin-top:22px}
+  .wish{max-width:158px;padding:10px 12px}
+  .wish .who{font-size:.82rem}
+  .wish .msg{font-size:.84rem;line-height:1.35}
+  .form-card{padding:18px 16px;border-radius:20px;margin-top:22px}
+  .form-card p{font-size:.9rem}
+  label{font-size:.85rem;margin:10px 0 5px}
+  input.text,textarea{font-size:16px;padding:12px 13px}
+  textarea{min-height:100px}
+  button.primary{padding:15px;font-size:1rem;min-height:48px}
+  .total{font-size:.85rem}
+  #musicBar{top:10px;right:10px;gap:6px}
+  #musicBtn{padding:9px 13px;font-size:.8rem;min-height:40px}
+  .music-add{padding:9px 11px;font-size:.76rem;min-height:40px;display:inline-flex;align-items:center}
+  #adminBtn{left:10px;bottom:10px;font-size:.78rem;padding:9px 13px;min-height:40px}
+  .toast{max-width:88vw;text-align:center;font-size:.92rem;bottom:70px}
+  #santa{width:120px;top:9vh}
+  .letter-text h3{font-size:1.6rem}
+  .letter-text p{font-size:.9rem}
+  .letter-btn{font-size:.95rem;padding:11px 18px}
+}
+@media (max-width:360px){
+  .cd-num{width:56px;height:64px;font-size:1.8rem}
+  .cd-unit{min-width:56px}
+  .wish{max-width:140px}
+  #musicBtn{padding:8px 10px}
+  .music-add{display:none}
+}
 </style>
 </head>
 <body>
@@ -699,7 +754,7 @@ let localMode = false;
 const localWishes = [];
 
 function placeWish(card) {
-  card.style.left = (3 + Math.random() * 70) + '%';
+  card.style.left = (3 + Math.random() * (window.innerWidth < 600 ? 50 : 70)) + '%';
   card.style.top = (6 + Math.random() * 72) + '%';
   card.style.setProperty('--r', (Math.random() * 8 - 4).toFixed(1) + 'deg');
   card.style.setProperty('--dur', (6 + Math.random() * 6).toFixed(1) + 's');
