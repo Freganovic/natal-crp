@@ -215,15 +215,6 @@ body.admin .slide-del{display:block}
   border:1px solid rgba(245,207,122,.22);overflow:hidden;
 }
 #sky .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:.7;font-size:1.05rem}
-.wish{
-  position:absolute;max-width:220px;padding:12px 14px 11px;border-radius:14px;
-  background:var(--cream);color:var(--ink);box-shadow:0 8px 22px rgba(0,0,0,.35);
-  transform:rotate(var(--r));
-  animation:pop .6s cubic-bezier(.2,1.4,.4,1) both, drift var(--dur) ease-in-out .6s infinite;
-}
-.wish::before{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;margin-left:-7px;background:var(--gold);border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.5)}
-.wish .who{display:block;font-weight:700;color:var(--red);font-size:.9rem;margin-bottom:3px}
-.wish .msg{display:block;font-size:.95rem;line-height:1.4;word-wrap:break-word}
 @keyframes pop{from{opacity:0;scale:.3}to{opacity:1;scale:1}}
 @keyframes drift{0%,100%{translate:0 0}50%{translate:8px -12px}}
 
@@ -301,9 +292,6 @@ body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-ar
   .dot{width:9px;height:9px}
   .upload label{font-size:.9rem;padding:12px 18px}
   #sky{height:440px;border-radius:20px;margin-top:22px}
-  .wish{max-width:158px;padding:10px 12px}
-  .wish .who{font-size:.82rem}
-  .wish .msg{font-size:.84rem;line-height:1.35}
   .form-card{padding:18px 16px;border-radius:20px;margin-top:22px}
   .form-card p{font-size:.9rem}
   label{font-size:.85rem;margin:10px 0 5px}
@@ -324,9 +312,63 @@ body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-ar
 @media (max-width:360px){
   .cd-num{width:56px;height:64px;font-size:1.8rem}
   .cd-unit{min-width:56px}
-  .wish{max-width:140px}
   #musicBtn{padding:8px 10px}
   .music-add{display:none}
+}
+
+/* ---------- Harapan berbentuk amplop (bisa digeser dan dibuka) ---------- */
+.wish{
+  position:absolute;width:150px;height:100px;margin:0;padding:0;border:0;
+  background:var(--c,#a71d28);border-radius:10px;color:var(--ink);
+  box-shadow:0 10px 22px rgba(0,0,0,.4);transform:rotate(var(--r));
+  animation:pop .6s cubic-bezier(.2,1.4,.4,1) both, drift var(--dur) ease-in-out .6s infinite;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  transition:width .55s cubic-bezier(.2,.9,.3,1), height .55s cubic-bezier(.2,.9,.3,1), transform .55s ease, box-shadow .3s;
+}
+.wish.dragging{cursor:grabbing;animation-play-state:paused;transition:none;box-shadow:0 18px 30px rgba(0,0,0,.45)}
+.wish.open{width:min(270px,80vw);height:210px;transform:rotate(0deg);cursor:default;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.w-flap{
+  position:absolute;left:0;right:0;top:0;height:50%;background:var(--c,#a71d28);filter:brightness(.82);
+  border-radius:10px 10px 0 0;clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top center;transition:transform .6s ease;z-index:4;pointer-events:none;
+}
+.wish.open .w-flap{transform:rotateX(180deg);z-index:0}
+.w-seal{
+  position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+  background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:.95rem;
+  z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:opacity .3s;pointer-events:none;
+}
+.wish.open .w-seal{opacity:0}
+.w-name{
+  position:absolute;left:0;right:0;bottom:-24px;text-align:center;font-size:.82rem;font-weight:700;
+  color:var(--cream);text-shadow:0 1px 4px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;padding:0 6px;z-index:6;pointer-events:none;transition:opacity .3s;
+}
+.wish.open .w-name{opacity:0}
+.w-paper{
+  position:absolute;left:10px;right:10px;top:12px;bottom:10px;background:var(--cream);border-radius:8px;
+  color:var(--ink);padding:14px 14px 12px;overflow:hidden;z-index:2;opacity:0;pointer-events:none;
+  transform:translateY(0);box-shadow:0 4px 12px rgba(0,0,0,.25);
+  transition:transform .8s cubic-bezier(.2,.9,.3,1) .35s, opacity .3s .35s;
+}
+.wish.open .w-paper{transform:translateY(-62px);opacity:1;pointer-events:auto}
+.w-who{display:block;font-weight:700;color:var(--red);font-size:.95rem;margin-bottom:6px}
+.w-msg{display:block;font-size:.95rem;line-height:1.45;word-wrap:break-word}
+.w-close{
+  position:absolute;right:-9px;top:-9px;width:30px;height:30px;margin:0;padding:0;border:0;border-radius:50%;
+  background:var(--gold);color:var(--ink);font:inherit;font-weight:700;font-size:1rem;line-height:30px;
+  text-align:center;cursor:pointer;z-index:9;opacity:0;pointer-events:none;transition:opacity .3s .6s;
+  box-shadow:0 3px 8px rgba(0,0,0,.35);
+}
+.wish.open .w-close{opacity:1;pointer-events:auto}
+.admin-del{z-index:10}
+@media (max-width:600px){
+  .wish{width:132px;height:90px}
+  .wish.open{width:min(250px,80vw);height:200px}
+  .w-msg{font-size:.88rem}
+  .w-who{font-size:.88rem}
+  .w-name{font-size:.74rem}
+  .wish.open .w-paper{transform:translateY(-58px)}
 }
 </style>
 </head>
@@ -356,8 +398,9 @@ body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-ar
   <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Klik untuk membuka surat">
     <div class="paper">
       <div class="letter-text">
-        <h3>Untuk Warga CRP</h3>
+        <h3>Untuk Sahabat Tercinta</h3>
         <p>Selamat Natal dan Tahun Baru 2027! Terima kasih sudah menjadi bagian dari grup ini. Semoga tahun depan membawa kesehatan, rezeki, dan kebahagiaan untuk kita semua. Mari saling mendoakan dan berbagi harapan di halaman ini.</p>
+        <p class="ttd">Salam hangat, CRP (Cikarang Roblox Pride)</p>
       </div>
     </div>
     <div class="flap"></div>
@@ -538,7 +581,7 @@ const dbShim = {
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ ...data, id })
             });
-            if (!r.ok) throw new Error('save failed');
+            if (!r.ok) throw new Error('server ' + r.status + ': ' + (await r.text()).slice(0, 120));
             return r.json();
           }
         };
@@ -551,7 +594,7 @@ const dbShim = {
             const r = await fetch(API_BASE + '/api/' + name + '?limit=' + self._limit);
             const j = await r.json();
             if (active) cb({ docs: j.docs.map(d => ({ data: () => d })) });
-          } catch (e) { /* koneksi gagal, coba lagi */ }
+          } catch (e) { console.warn('Gagal memuat data dari ' + name + ':', e); }
         };
         load();
         const timer = setInterval(load, 3000);
@@ -566,7 +609,7 @@ const assetsShim = {
     const fd = new FormData();
     fd.append('file', file);
     const r = await fetch(API_BASE + '/api/upload', { method: 'POST', body: fd });
-    if (!r.ok) throw new Error('upload failed');
+    if (!r.ok) throw new Error('server ' + r.status + ': ' + (await r.text()).slice(0, 120));
     return r.json();
   }
 };
@@ -710,7 +753,8 @@ photoInput.addEventListener('change', async () => {
     }
     showToast('Foto berhasil disimpan! 📸');
   } catch (err) {
-    showToast('Gagal mengunggah foto. Coba lagi.');
+    console.error('Gagal mengunggah foto:', err);
+    showToast('Gagal mengunggah foto. ' + (err && err.message ? err.message.slice(0, 80) : ''));
   }
 });
 
@@ -759,23 +803,111 @@ function placeWish(card) {
   card.style.setProperty('--dur', (6 + Math.random() * 6).toFixed(1) + 's');
 }
 
+const ENV_COLORS = ['#a71d28', '#1e6b50', '#2f5f9e', '#6b3fa0', '#b06a1c'];
+let envCount = 0;
+let zTop = 10;
+
+function bringToFront(card) { card.style.zIndex = ++zTop; }
+
+function openEnvelope(card) {
+  const W = Math.min(270, sky.clientWidth - 12);
+  const H = 210;
+  let l = card.offsetLeft;
+  let t = card.offsetTop;
+  l = Math.max(6, Math.min(l, sky.clientWidth - W - 6));
+  t = Math.max(6, Math.min(t, sky.clientHeight - H - 6));
+  card.style.left = l + 'px';
+  card.style.top = t + 'px';
+  card.classList.add('open');
+  bringToFront(card);
+}
+
+function closeEnvelope(card) {
+  card.classList.remove('open');
+}
+
+function attachEnvelope(card) {
+  let down = null;
+  let moved = false;
+  let startLeft = 0;
+  let startTop = 0;
+
+  card.addEventListener('pointerdown', (e) => {
+    if (card.classList.contains('open')) return;
+    if (e.target.closest('.admin-del, .w-close')) return;
+    down = { x: e.clientX, y: e.clientY };
+    moved = false;
+    startLeft = card.offsetLeft;
+    startTop = card.offsetTop;
+    card.setPointerCapture(e.pointerId);
+    card.classList.add('dragging');
+    bringToFront(card);
+  });
+
+  card.addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const dx = e.clientX - down.x;
+    const dy = e.clientY - down.y;
+    if (!moved && Math.hypot(dx, dy) < 6) return;
+    moved = true;
+    const maxL = sky.clientWidth - card.offsetWidth;
+    const maxT = sky.clientHeight - card.offsetHeight;
+    card.style.left = Math.max(0, Math.min(startLeft + dx, maxL)) + 'px';
+    card.style.top = Math.max(0, Math.min(startTop + dy, maxT)) + 'px';
+  });
+
+  const end = () => {
+    if (!down) return;
+    const wasMoved = moved;
+    down = null;
+    card.classList.remove('dragging');
+    if (!wasMoved) openEnvelope(card);
+  };
+  card.addEventListener('pointerup', end);
+  card.addEventListener('pointercancel', end);
+}
+
 function makeCard(w) {
   const card = document.createElement('div');
   card.className = 'wish';
+  card.style.setProperty('--c', ENV_COLORS[envCount++ % ENV_COLORS.length]);
+
+  const paper = document.createElement('div');
+  paper.className = 'w-paper';
   const who = document.createElement('span');
-  who.className = 'who';
+  who.className = 'w-who';
   who.textContent = w.name;
   const msg = document.createElement('span');
-  msg.className = 'msg';
+  msg.className = 'w-msg';
   msg.textContent = '"' + w.text + '"';
+  paper.append(who, msg);
+
+  const flap = document.createElement('div');
+  flap.className = 'w-flap';
+  const seal = document.createElement('div');
+  seal.className = 'w-seal';
+  seal.textContent = '\u2709';
+  const name = document.createElement('div');
+  name.className = 'w-name';
+  name.textContent = w.name;
+
+  const close = document.createElement('button');
+  close.className = 'w-close';
+  close.type = 'button';
+  close.textContent = '\u00d7';
+  close.setAttribute('aria-label', 'Tutup surat');
+  close.addEventListener('click', (e) => { e.stopPropagation(); closeEnvelope(card); });
+
   const del = document.createElement('button');
   del.className = 'admin-del';
   del.type = 'button';
-  del.textContent = '×';
+  del.textContent = '\u00d7';
   del.setAttribute('aria-label', 'Hapus harapan');
   del.addEventListener('click', (e) => { e.stopPropagation(); adminDelete('wishes', w.id); });
-  card.append(del, who, msg);
+
+  card.append(paper, flap, seal, name, close, del);
   placeWish(card);
+  attachEnvelope(card);
   return card;
 }
 
@@ -871,7 +1003,8 @@ form.addEventListener('submit', async (e) => {
       ? 'Harapanmu tampil, tapi belum tersimpan bersama.'
       : 'Harapanmu sudah tersimpan dan terbang ke langit! 🎄');
   } catch (err) {
-    showToast('Gagal menyimpan harapan. Coba kirim lagi.');
+    console.error('Gagal menyimpan harapan:', err);
+    showToast('Gagal menyimpan harapan. ' + (err && err.message ? err.message.slice(0, 80) : ''));
   } finally {
     submitBtn.disabled = false;
   }
@@ -1198,7 +1331,10 @@ function playDefault() {
   if (!bgAudio.paused) return;
   customAudio = bgAudio;
   bgAudio.play().then(() => setPlaying(true)).catch(() => {
-    showToast('Klik tombol putar musik untuk memulai.');
+    showToast('Ketuk layar sekali untuk memutar musik.');
+    document.addEventListener('pointerdown', () => {
+      if (bgAudio && bgAudio.paused) playDefault();
+    }, { once: true });
   });
 }
 
