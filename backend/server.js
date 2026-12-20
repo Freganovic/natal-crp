@@ -91,7 +91,7 @@ app.post('/api/:col', (req, res) => {
   let doc;
   if (col === 'wishes') {
     const name = String(body.name || '').trim().slice(0, 30);
-    const text = String(body.text || '').trim().slice(0, 140);
+    const text = String(body.text || '').trim().slice(0, 250);
     if (!name || !text) return res.status(400).json({ error: 'name and text required' });
     doc = { id: body.id, name, text, at: Number(body.at) || Date.now() };
   } else {
