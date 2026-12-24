@@ -398,8 +398,9 @@ body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-ar
   <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Klik untuk membuka surat">
     <div class="paper">
       <div class="letter-text">
-        <h3>Untuk Warga CRP</h3>
-        <p>Selamat Natal dan Tahun Baru 2027! Terima kasih sudah menjadi bagian dari grup ini. Semoga tahun depan membawa kesehatan, rezeki, dan kebahagiaan untuk kita semua.</p>
+        <h3>Untuk Sahabat Tercinta</h3>
+        <p>Selamat Natal dan Tahun Baru 2027! Terima kasih sudah menjadi bagian dari grup ini. Semoga tahun depan membawa kesehatan, rezeki, dan kebahagiaan untuk kita semua. Mari saling mendoakan dan berbagi harapan di halaman ini.</p>
+        <p class="ttd">Salam hangat, CRP (Cikarang Roblox Pride)</p>
       </div>
     </div>
     <div class="flap"></div>
@@ -516,19 +517,35 @@ body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-ar
     </svg>
   </div>
 
-  <section class="album" aria-label="Album foto">
-    <h2>Album Kenangan</h2>
-    <p class="hint">Geser atau tekan panah untuk melihat foto.</p>
-    <div class="viewport" id="viewport">
-      <div class="track" id="track"></div>
-      <button class="slide-del" id="slideDel" type="button">Hapus foto ini</button>
-      <button class="nav prev" id="prevBtn" type="button" aria-label="Foto sebelumnya">‹</button>
-      <button class="nav next" id="nextBtn" type="button" aria-label="Foto berikutnya">›</button>
+  <section class="album" id="album-game" aria-label="Album foto game">
+    <h2>Foto Game</h2>
+    <p class="hint">Kenangan bermain bersama di Roblox</p>
+    <div class="viewport">
+      <div class="track"></div>
+      <button class="slide-del" type="button">Hapus foto ini</button>
+      <button class="nav prev" type="button" aria-label="Foto sebelumnya">‹</button>
+      <button class="nav next" type="button" aria-label="Foto berikutnya">›</button>
     </div>
-    <div class="dots" id="dots"></div>
+    <div class="dots"></div>
     <div class="upload">
-      <label for="photoInput">+ Tambah foto kenangan</label>
-      <input id="photoInput" type="file" accept="image/*" multiple>
+      <label for="photoInput-game">+ Tambah foto game</label>
+      <input id="photoInput-game" type="file" accept="image/*" multiple>
+    </div>
+  </section>
+
+  <section class="album" id="album-real" aria-label="Album foto real life">
+    <h2>Foto Real Life</h2>
+    <p class="hint">Kenangan kita di dunia nyata</p>
+    <div class="viewport">
+      <div class="track"></div>
+      <button class="slide-del" type="button">Hapus foto ini</button>
+      <button class="nav prev" type="button" aria-label="Foto sebelumnya">‹</button>
+      <button class="nav next" type="button" aria-label="Foto berikutnya">›</button>
+    </div>
+    <div class="dots"></div>
+    <div class="upload">
+      <label for="photoInput-real">+ Tambah foto real life</label>
+      <input id="photoInput-real" type="file" accept="image/*" multiple>
     </div>
   </section>
 
@@ -543,8 +560,8 @@ body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-ar
       <label for="name">Nama</label>
       <input class="text" id="name" maxlength="30" placeholder="Nama kamu" required>
       <label for="msg">Harapan</label>
-      <textarea id="msg" maxlength="250" placeholder="Semoga tahun depan..." required></textarea>
-      <div class="count"><span id="counter">0</span>/250</div>
+      <textarea id="msg" maxlength="140" placeholder="Semoga tahun depan..." required></textarea>
+      <div class="count"><span id="counter">0</span>/140</div>
       <button class="primary" type="submit">Kirim Harapan</button>
     </form>
     <div class="total">Total harapan: <strong id="total">0</strong></div>
@@ -649,116 +666,152 @@ enterBtn.addEventListener('click', (e) => {
   setTimeout(() => letter.remove(), 700);
 });
 
-/* ---------- Album foto geser ---------- */
-const defaultSlides = [
-  { emoji: '🎄', cap: 'Malam Natal', bg: 'linear-gradient(135deg,#1e6b50,#0f3d2e)' },
-  { emoji: '⛄', cap: 'Kebersamaan di Musim Salju', bg: 'linear-gradient(135deg,#3d6fa8,#1d3560)' },
-  { emoji: '🎁', cap: 'Tukar Hadiah', bg: 'linear-gradient(135deg,#a71d28,#5c1119)' },
-  { emoji: '🎆', cap: 'Menyambut Tahun Baru', bg: 'linear-gradient(135deg,#6b3fa0,#2b1846)' }
-];
-let slides = defaultSlides.map(s => ({ ...s }));
-let current = 0;
-let timer = null;
-
-const track = document.getElementById('track');
-const dotsEl = document.getElementById('dots');
-const photoInput = document.getElementById('photoInput');
-
-function renderSlides() {
-  track.innerHTML = '';
-  dotsEl.innerHTML = '';
-  slides.forEach((s, i) => {
-    const slide = document.createElement('div');
-    slide.className = 'slide';
-    if (s.src) {
-      const img = document.createElement('img');
-      img.src = s.src;
-      img.alt = s.cap;
-      slide.appendChild(img);
-    } else {
-      slide.style.background = s.bg;
-      const emo = document.createElement('div');
-      emo.className = 'emo';
-      emo.textContent = s.emoji;
-      slide.appendChild(emo);
-    }
-    const cap = document.createElement('div');
-    cap.className = 'cap';
-    cap.textContent = s.cap;
-    slide.appendChild(cap);
-    track.appendChild(slide);
-
-    const dot = document.createElement('button');
-    dot.className = 'dot';
-    dot.type = 'button';
-    dot.setAttribute('aria-label', 'Foto ' + (i + 1));
-    dot.addEventListener('click', () => { goTo(i); restartTimer(); });
-    dotsEl.appendChild(dot);
-  });
-  goTo(Math.min(current, slides.length - 1));
-}
-
-function goTo(i) {
-  const n = slides.length;
-  current = (i + n) % n;
-  track.style.transform = 'translateX(-' + (current * 100) + '%)';
-  [...dotsEl.children].forEach((d, k) => d.classList.toggle('active', k === current));
-}
-
-function restartTimer() {
-  clearInterval(timer);
-  timer = setInterval(() => goTo(current + 1), 4500);
-}
-
-document.getElementById('prevBtn').addEventListener('click', () => { goTo(current - 1); restartTimer(); });
-document.getElementById('nextBtn').addEventListener('click', () => { goTo(current + 1); restartTimer(); });
-
-// Geser dengan sentuhan (HP) atau mouse
-const viewport = document.getElementById('viewport');
-let startX = null;
-viewport.addEventListener('pointerdown', (e) => { startX = e.clientX; });
-viewport.addEventListener('pointerup', (e) => {
-  if (startX === null) return;
-  const dx = e.clientX - startX;
-  startX = null;
-  if (Math.abs(dx) > 40) {
-    goTo(dx < 0 ? current + 1 : current - 1);
-    restartTimer();
-  }
-});
-viewport.addEventListener('pointerleave', () => { startX = null; });
-
-// Unggah foto ke penyimpanan bersama (aset + db), sehingga tetap ada setelah deploy
+/* ---------- Dua album foto: game dan real life ---------- */
+const ALBUMS = {
+  game: [
+    { emoji: '🎮', cap: 'Main Bareng', bg: 'linear-gradient(135deg,#2f5f9e,#1d3560)' },
+    { emoji: '🕹️', cap: 'Petualangan Seru', bg: 'linear-gradient(135deg,#6b3fa0,#2b1846)' },
+    { emoji: '🏆', cap: 'Juara Lomba', bg: 'linear-gradient(135deg,#b06a1c,#6b3d0f)' },
+    { emoji: '🌍', cap: 'Bangun Dunia', bg: 'linear-gradient(135deg,#1e6b50,#0f3d2e)' }
+  ],
+  real: [
+    { emoji: '🎄', cap: 'Malam Natal', bg: 'linear-gradient(135deg,#1e6b50,#0f3d2e)' },
+    { emoji: '⛄', cap: 'Kebersamaan di Musim Salju', bg: 'linear-gradient(135deg,#3d6fa8,#1d3560)' },
+    { emoji: '🎁', cap: 'Tukar Hadiah', bg: 'linear-gradient(135deg,#a71d28,#5c1119)' },
+    { emoji: '🎆', cap: 'Menyambut Tahun Baru', bg: 'linear-gradient(135deg,#6b3fa0,#2b1846)' }
+  ]
+};
+const ALBUM_LABEL = { game: 'game', real: 'kenangan' };
+const albums = {};
 const assetsReady = (window.claude && window.claude.use)
   ? window.claude.use('assets')
   : Promise.resolve(null);
 
-photoInput.addEventListener('change', async () => {
-  const files = [...photoInput.files].filter(f => f.type.startsWith('image/')).slice(0, 12);
-  photoInput.value = '';
-  if (!files.length) return;
-  showToast('Mengunggah foto...');
-  try {
-    const assets = await assetsReady;
-    await dbReady;
-    if (!assets || !db) {
-      showToast('Foto hanya bisa disimpan oleh anggota yang punya izin Contributor.');
-      return;
-    }
-    for (const f of files) {
-      const up = await assets.upload(f);
-      const ref = db.collection('photos').doc();
-      await ref.set({ id: ref.id, assetId: up.id, at: Date.now() });
-    }
-    showToast('Foto berhasil disimpan! 📸');
-  } catch (err) {
-    console.error('Gagal mengunggah foto:', err);
-    showToast('Gagal mengunggah foto. ' + (err && err.message ? err.message.slice(0, 80) : ''));
-  }
-});
+function setupAlbum(kind) {
+  const root = document.getElementById('album-' + kind);
+  const track = root.querySelector('.track');
+  const dotsEl = root.querySelector('.dots');
+  const viewport = root.querySelector('.viewport');
+  const slideDel = root.querySelector('.slide-del');
+  const input = root.querySelector('input[type="file"]');
+  const st = { kind, slides: ALBUMS[kind].map(s => ({ ...s })), current: 0, timer: null, key: '' };
+  albums[kind] = st;
 
-renderSlides();
-restartTimer();
+  function goTo(i) {
+    const n = st.slides.length;
+    st.current = (i + n) % n;
+    track.style.transform = 'translateX(-' + (st.current * 100) + '%)';
+    [...dotsEl.children].forEach((d, k) => d.classList.toggle('active', k === st.current));
+  }
+  function restart() {
+    clearInterval(st.timer);
+    st.timer = setInterval(() => goTo(st.current + 1), 4500);
+  }
+  function render() {
+    track.innerHTML = '';
+    dotsEl.innerHTML = '';
+    st.slides.forEach((s, i) => {
+      const slide = document.createElement('div');
+      slide.className = 'slide';
+      if (s.src) {
+        const img = document.createElement('img');
+        img.src = s.src;
+        img.alt = s.cap;
+        slide.appendChild(img);
+      } else {
+        slide.style.background = s.bg;
+        const emo = document.createElement('div');
+        emo.className = 'emo';
+        emo.textContent = s.emoji;
+        slide.appendChild(emo);
+      }
+      const cap = document.createElement('div');
+      cap.className = 'cap';
+      cap.textContent = s.cap;
+      slide.appendChild(cap);
+      track.appendChild(slide);
+
+      const dot = document.createElement('button');
+      dot.className = 'dot';
+      dot.type = 'button';
+      dot.setAttribute('aria-label', 'Foto ' + (i + 1));
+      dot.addEventListener('click', () => { goTo(i); restart(); });
+      dotsEl.appendChild(dot);
+    });
+    goTo(Math.min(st.current, st.slides.length - 1));
+  }
+
+  root.querySelector('.prev').addEventListener('click', () => { goTo(st.current - 1); restart(); });
+  root.querySelector('.next').addEventListener('click', () => { goTo(st.current + 1); restart(); });
+
+  // Geser dengan sentuhan atau mouse
+  let startX = null;
+  viewport.addEventListener('pointerdown', (e) => { startX = e.clientX; });
+  viewport.addEventListener('pointerup', (e) => {
+    if (startX === null) return;
+    const dx = e.clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > 40) {
+      goTo(dx < 0 ? st.current + 1 : st.current - 1);
+      restart();
+    }
+  });
+  viewport.addEventListener('pointerleave', () => { startX = null; });
+
+  // Hapus foto (mode admin)
+  slideDel.addEventListener('click', () => {
+    const s = st.slides[st.current];
+    if (!s || !s.docId) return showToast('Foto contoh tidak bisa dihapus.');
+    adminDelete('photos', s.docId);
+  });
+
+  // Unggah foto ke album ini
+  input.addEventListener('change', async () => {
+    const files = [...input.files].filter(f => f.type.startsWith('image/')).slice(0, 12);
+    input.value = '';
+    if (!files.length) return;
+    showToast('Mengunggah foto...');
+    try {
+      const assets = await assetsReady;
+      await dbReady;
+      if (!assets || !db) {
+        showToast('Foto hanya bisa disimpan oleh anggota yang punya izin Contributor.');
+        return;
+      }
+      for (const file of files) {
+        const up = await assets.upload(file);
+        const ref = db.collection('photos').doc();
+        await ref.set({ id: ref.id, assetId: up.id, kind, at: Date.now() });
+      }
+      showToast('Foto berhasil disimpan! 📸');
+    } catch (err) {
+      console.error('Gagal mengunggah foto:', err);
+      showToast('Gagal mengunggah foto. ' + (err && err.message ? err.message.slice(0, 80) : ''));
+    }
+  });
+
+  // Isi album dari data bersama (dipanggil saat data berubah)
+  st.setPhotos = (list) => {
+    const key = list.map(p => p.id).join(',');
+    if (key === st.key) return;
+    st.key = key;
+    st.slides = list.length
+      ? list.map((p, i) => ({
+          src: API_BASE + '/blob/' + p.assetId,
+          cap: 'Foto ' + ALBUM_LABEL[kind] + ' ' + (i + 1),
+          docId: p.id
+        }))
+      : ALBUMS[kind].map(s => ({ ...s }));
+    render();
+    restart();
+  };
+
+  render();
+  restart();
+}
+
+setupAlbum('game');
+setupAlbum('real');
 
 /* ---------- Salju ---------- */
 const snow = document.getElementById('snow');
@@ -946,16 +999,14 @@ const dbReady = (window.claude && window.claude.use
 ).then(d => {
   db = d;
   if (db) {
-    db.collection('photos').limit(200).onSnapshot(snap => {
-      const list = snap.docs
+    db.collection('photos').limit(300).onSnapshot(snap => {
+      const all = snap.docs
         .map(d => d.data())
         .filter(p => p && p.assetId)
         .sort((a, b) => (a.at || 0) - (b.at || 0));
-      slides = list.length
-        ? list.map((p, i) => ({ src: API_BASE + '/blob/' + p.assetId, cap: 'Foto kenangan ' + (i + 1), docId: p.id }))
-        : defaultSlides.map(s => ({ ...s }));
-      renderSlides();
-      restartTimer();
+      // Foto lama tanpa jenis dianggap masuk album real life
+      albums.game.setPhotos(all.filter(p => p.kind === 'game'));
+      albums.real.setPhotos(all.filter(p => p.kind !== 'game'));
     });
     db.collection('wishes').limit(500).onSnapshot(snap => {
       const list = snap.docs
@@ -1069,11 +1120,14 @@ function tickCountdown() {
 tickCountdown();
 setInterval(tickCountdown, 1000);
 
-/* ---------- Kembang api saat harapan terkirim ---------- */
+/* ---------- Kembang api: meluncur dari bawah, meledak di sekitar pohon ---------- */
 const fwCanvas = document.getElementById('fireworks');
 const fwCtx = fwCanvas.getContext('2d');
+const FW_COLORS = ['#f5cf7a', '#ff6b6b', '#8ecfff', '#ffffff', '#7ddc9a', '#e0a3ff'];
 let fwParticles = [];
+let fwRockets = [];
 let fwRunning = false;
+let fwAmbient = null;
 
 function resizeFw() {
   fwCanvas.width = window.innerWidth;
@@ -1089,8 +1143,101 @@ function startFw() {
   }
 }
 
+// Area sasaran ledakan: sekitar pohon natal
+function fwTarget() {
+  const tree = document.querySelector('.tree-wrap');
+  if (!tree) {
+    return { cx: fwCanvas.width / 2, cy: fwCanvas.height * 0.35, rx: 120, ry: 100 };
+  }
+  const r = tree.getBoundingClientRect();
+  return {
+    cx: r.left + r.width / 2,
+    cy: r.top + r.height * 0.45,
+    rx: r.width * 0.75,
+    ry: r.height * 0.4
+  };
+}
+
+function explode(x, y, color) {
+  const count = 80 + Math.floor(Math.random() * 40);
+  const color2 = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2 + Math.random() * 0.2;
+    const sp = 2 + Math.random() * 4.5;
+    fwParticles.push({
+      x, y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      life: 1,
+      decay: 0.011 + Math.random() * 0.012,
+      color: i % 3 === 0 ? color2 : color,
+      size: 1.8 + Math.random() * 2
+    });
+  }
+  // kilau kecil yang berjatuhan
+  for (let i = 0; i < 20; i++) {
+    fwParticles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 2,
+      vy: Math.random() * 1.5,
+      life: 1,
+      decay: 0.006 + Math.random() * 0.006,
+      color: '#ffffff',
+      size: 1
+    });
+  }
+  startFw();
+}
+
+function launchRocket() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const t = fwTarget();
+  const x = Math.random() * fwCanvas.width;
+  const y = fwCanvas.height + 12;
+  const tx = t.cx + (Math.random() * 2 - 1) * t.rx;
+  const ty = t.cy + (Math.random() * 2 - 1) * t.ry;
+  fwRockets.push({
+    x, y, tx, ty,
+    speed: 8 + Math.random() * 3,
+    color: FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)],
+    trail: []
+  });
+  startFw();
+}
+
 function fwFrame() {
   fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+  // Roket yang meluncur
+  fwRockets = fwRockets.filter(r => {
+    const dx = r.tx - r.x;
+    const dy = r.ty - r.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist <= r.speed) {
+      explode(r.tx, r.ty, r.color);
+      return false;
+    }
+    r.trail.push({ x: r.x, y: r.y });
+    if (r.trail.length > 10) r.trail.shift();
+    r.x += (dx / dist) * r.speed;
+    r.y += (dy / dist) * r.speed;
+
+    r.trail.forEach((p, i) => {
+      fwCtx.globalAlpha = (i / r.trail.length) * 0.6;
+      fwCtx.fillStyle = r.color;
+      fwCtx.beginPath();
+      fwCtx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+      fwCtx.fill();
+    });
+    fwCtx.globalAlpha = 1;
+    fwCtx.fillStyle = '#ffffff';
+    fwCtx.beginPath();
+    fwCtx.arc(r.x, r.y, 2.4, 0, Math.PI * 2);
+    fwCtx.fill();
+    return true;
+  });
+
+  // Partikel ledakan
   fwParticles = fwParticles.filter(p => p.life > 0);
   for (const p of fwParticles) {
     p.vx *= 0.98;
@@ -1105,109 +1252,32 @@ function fwFrame() {
     fwCtx.fill();
   }
   fwCtx.globalAlpha = 1;
-  if (fwParticles.length) {
+
+  if (fwRockets.length || fwParticles.length || fwAmbient) {
     requestAnimationFrame(fwFrame);
   } else {
     fwRunning = false;
   }
 }
 
-function launchFireworks() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const colors = ['#f5cf7a', '#ff6b6b', '#8ecfff', '#ffffff', '#7ddc9a', '#e0a3ff'];
-  for (let b = 0; b < 4; b++) {
-    setTimeout(() => {
-      const x = fwCanvas.width * (0.15 + Math.random() * 0.7);
-      const y = fwCanvas.height * (0.15 + Math.random() * 0.4);
-      const color = colors[Math.floor(Math.random() * colors.length)];
-      for (let i = 0; i < 80; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const sp = 2 + Math.random() * 5;
-        fwParticles.push({
-          x, y,
-          vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp,
-          life: 1,
-          decay: 0.012 + Math.random() * 0.012,
-          color: Math.random() < 0.2 ? colors[Math.floor(Math.random() * colors.length)] : color,
-          size: 2 + Math.random() * 2
-        });
-      }
-      startFw();
-    }, b * 320);
-  }
+// Kembang api berulang di sekitar pohon
+function startAmbientFireworks() {
+  if (fwAmbient) return;
+  fwAmbient = setInterval(() => {
+    if (document.hidden) return;
+    launchRocket();
+    if (Math.random() < 0.45) setTimeout(launchRocket, 600);
+  }, 2000);
+  setTimeout(launchRocket, 400);
   startFw();
 }
 
-/* ---------- Teks CIKARANG ROBLOX PRIDE di depan pohon ---------- */
-document.querySelectorAll('.crp-line').forEach(line => {
-  const isSub = line.classList.contains('crp-sub');
-  const text = line.dataset.text || '';
-  [...text].forEach((ch, i) => {
-    const span = document.createElement('span');
-    span.className = 'ch';
-    span.textContent = ch === ' ' ? '\u00a0' : ch;
-    span.style.setProperty('--d', (i * 0.07 + (isSub ? 0.7 : 0)).toFixed(2) + 's');
-    line.appendChild(span);
-  });
-  line.removeAttribute('data-text');
-});
-
-/* ---------- Mode admin (hapus harapan dan foto) ---------- */
-let adminKey = null;
-const adminBtn = document.getElementById('adminBtn');
-const slideDel = document.getElementById('slideDel');
-
-adminBtn.addEventListener('click', async () => {
-  if (adminKey) {
-    adminKey = null;
-    document.body.classList.remove('admin');
-    adminBtn.textContent = '🛠 Admin';
-    showToast('Mode admin dimatikan.');
-    return;
-  }
-  const k = prompt('Masukkan kunci admin:');
-  if (!k) return;
-  try {
-    const r = await fetch(API_BASE + '/api/admin/check', { headers: { 'x-admin-key': k } });
-    const j = await r.json();
-    if (j.ok) {
-      adminKey = k;
-      document.body.classList.add('admin');
-      adminBtn.textContent = '🔓 Keluar Admin';
-      showToast('Mode admin aktif.');
-    } else {
-      showToast('Kunci admin salah.');
-    }
-  } catch (e) {
-    showToast('Gagal terhubung ke server.');
-  }
-});
-
-async function adminDelete(col, id) {
-  if (!adminKey) return;
-  if (!confirm('Yakin ingin menghapus ini?')) return;
-  try {
-    const r = await fetch(API_BASE + '/api/' + col + '/' + encodeURIComponent(id), {
-      method: 'DELETE',
-      headers: { 'x-admin-key': adminKey }
-    });
-    if (!r.ok) throw new Error('delete failed');
-    if (col === 'wishes' && cards.has(id)) {
-      cards.get(id).remove();
-      cards.delete(id);
-    }
-    showToast('Berhasil dihapus.');
-  } catch (e) {
-    showToast('Gagal menghapus.');
-  }
+// Dipanggil saat harapan berhasil dikirim: beberapa kembang api sekaligus
+function launchFireworks() {
+  for (let b = 0; b < 4; b++) setTimeout(launchRocket, b * 320);
 }
 
-slideDel.addEventListener('click', () => {
-  const s = slides[current];
-  if (!s || !s.docId) return showToast('Foto contoh tidak bisa dihapus.');
-  adminDelete('photos', s.docId);
-});
+startAmbientFireworks();
 
 /* ---------- Kutipan bergantian ---------- */
 const quotes = [
