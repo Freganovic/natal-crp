@@ -91,12 +91,13 @@ app.post('/api/:col', (req, res) => {
   let doc;
   if (col === 'wishes') {
     const name = String(body.name || '').trim().slice(0, 30);
-    const text = String(body.text || '').trim().slice(0, 250);
+    const text = String(body.text || '').trim().slice(0, 140);
     if (!name || !text) return res.status(400).json({ error: 'name and text required' });
     doc = { id: body.id, name, text, at: Number(body.at) || Date.now() };
   } else {
     if (typeof body.assetId !== 'string') return res.status(400).json({ error: 'assetId required' });
-    doc = { id: body.id, assetId: body.assetId, at: Number(body.at) || Date.now() };
+    const kind = body.kind === 'game' ? 'game' : 'real';
+    doc = { id: body.id, assetId: body.assetId, kind, at: Number(body.at) || Date.now() };
   }
   store[col][body.id] = doc;
   save();
